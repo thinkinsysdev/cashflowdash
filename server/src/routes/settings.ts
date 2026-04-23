@@ -50,8 +50,10 @@ router.post('/reset', async (_req, res) => {
   try {
     // Truncate tables and cascade to clear all data
     await pool.query('TRUNCATE TABLE plaid_items CASCADE')
+    await pool.query('TRUNCATE TABLE plaid_accounts CASCADE')
+    await pool.query('TRUNCATE TABLE plaid_transactions CASCADE')
     await pool.query('TRUNCATE TABLE transactions CASCADE')
-    await pool.query('TRUNCATE TABLE installments CASCADE')
+    await pool.query('TRUNCATE TABLE installment_plans CASCADE')
     // Optionally reset settings to defaults or keep them. Let's keep them.
     res.json({ success: true })
   } catch (error) {

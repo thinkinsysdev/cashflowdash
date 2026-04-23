@@ -10,6 +10,10 @@ lerna-debug.log*
 # Dependencies
 node_modules
 server/node_modules
+server/*.env*
+server/.env.production
+server/.env.development
+
 
 # Build output
 dist
@@ -24,6 +28,8 @@ build
 .env.development.local
 .env.test.local
 .env.production.local
+.env.production
+.env.development
 
 # Editor directories and files
 .vscode/*

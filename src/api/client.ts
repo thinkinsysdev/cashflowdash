@@ -55,6 +55,20 @@ export interface AppSettings {
   cushion_threshold: string
 }
 
+export interface PlaidAccount {
+  id: number
+  item_id: number
+  account_id: string
+  name: string
+  official_name: string | null
+  type: string
+  subtype: string | null
+  mask: string | null
+  current_balance: string | null
+  available_balance: string | null
+  iso_currency_code: string | null
+}
+
 const BASE = '/api'
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
