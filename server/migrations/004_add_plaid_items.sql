@@ -1,0 +1,7 @@
+CREATE TABLE plaid_items (
+    id SERIAL PRIMARY KEY,
+    item_id TEXT NOT NULL UNIQUE,
+    access_token TEXT NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);

@@ -86,10 +86,13 @@ export const api = {
     list: () => req<InstallmentPlan[]>('/installments'),
     create: (data: Omit<InstallmentPlan, 'id' | 'created_at' | 'updated_at'>) =>
       req<InstallmentPlan>('/installments', { method: 'POST', ...json(data) }),
-    update: (id: number, data: Partial<Omit<InstallmentPlan, 'id' | 'created_at' | 'updated_at'>>) =>
+    update: (id: number, data: Omit<InstallmentPlan, 'id' | 'created_at' | 'updated_at'>) =>
       req<InstallmentPlan>(`/installments/${id}`, { method: 'PUT', ...json(data) }),
-    delete: (id: number) =>
-      req<void>(`/installments/${id}`, { method: 'DELETE' }),
+    delete: (id: number) => req<void>(`/installments/${id}`, { method: 'DELETE' }),
+  },
+  plaid: {
+    createLinkToken: () => req<{ link_token: string }>('/plaid/create_link_token', { method: 'POST' }),
+    setAccessToken: (public_token: string) => req<{ success: boolean; item_id: string }>('/plaid/set_access_token', { method: 'POST', ...json({ public_token }) }),
   },
   projection: {
     get: (from: string, to: string) =>

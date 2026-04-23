@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api/client'
 import { useTheme } from '../hooks/useTheme'
+import PlaidLinkButton from '../components/plaid/PlaidLinkButton'
 
 export default function Settings() {
   const qc = useQueryClient()
@@ -108,6 +109,24 @@ export default function Settings() {
                     onClick={() => setTheme('dark')}
                   >Dark</button>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="settings-section">
+          <div className="settings-section__header">
+            <div className="settings-section__title">Bank Connections</div>
+            <div className="settings-section__desc">Link your external bank accounts via Plaid to securely import data.</div>
+          </div>
+          <div className="settings-section__body">
+            <div className="settings-row">
+              <div className="settings-row__info">
+                <div className="settings-row__label">Link Account</div>
+                <div className="settings-row__desc">Securely connect checking, savings, or investment accounts.</div>
+              </div>
+              <div className="settings-row__control">
+                <PlaidLinkButton />
               </div>
             </div>
           </div>
