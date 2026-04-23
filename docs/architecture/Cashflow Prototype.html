@@ -1,0 +1,1695 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Cashflow — Prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<style>
+/* ================================================================
+   CASHFLOW DESIGN TOKENS (shared)
+================================================================ */
+:root {
+  --font-sans: "Inter Tight", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px;
+  --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+  --r-input: 8px; --r-button: 10px; --r-card: 14px; --r-modal: 18px; --r-badge: 9999px;
+  --fs-xs: 11px; --fs-sm: 13px; --fs-base: 15px; --fs-md: 17px;
+  --fs-lg: 22px; --fs-xl: 30px; --fs-2xl: 44px;
+}
+
+/* Light theme scope */
+.theme-light {
+  --bg:#F6F5F1; --surface:#FFFFFF; --surface-2:#F0EEE8;
+  --border:#E4E1D8; --border-strong:#CFCBBE;
+  --text:#1A1C1A; --text-muted:#5B5F58; --text-subtle:#8A8D83; --text-inverse:#FFFFFF;
+  --primary:#0F6E6A; --primary-hover:#0B5856; --primary-soft:#DBEBE9; --primary-ink:#063E3C;
+  --success:#4F7A3D; --success-soft:#E6EEDD; --success-ink:#2F4A23;
+  --warning:#B8791C; --warning-soft:#F5EBD6; --warning-ink:#6E4810;
+  --danger:#B24436; --danger-soft:#F5DFDB; --danger-ink:#6E2821;
+  --chart-1:#0F6E6A; --chart-2:#9E6B2E; --chart-3:#4F6DA8; --chart-4:#7A5A8C;
+  --shadow-card: 0 1px 2px rgba(28,30,27,.04), 0 1px 3px rgba(28,30,27,.06);
+  --shadow-modal: 0 4px 12px rgba(28,30,27,.08), 0 16px 40px rgba(28,30,27,.12);
+  --shadow-tooltip: 0 2px 6px rgba(28,30,27,.10), 0 8px 20px rgba(28,30,27,.14);
+  background: var(--bg); color: var(--text);
+}
+/* Dark theme scope */
+.theme-dark {
+  --bg:#141512; --surface:#1C1E1A; --surface-2:#24261F;
+  --border:#2F3128; --border-strong:#424538;
+  --text:#EDEBE3; --text-muted:#A8ACA0; --text-subtle:#72766B; --text-inverse:#141512;
+  --primary:#4FBDB5; --primary-hover:#6BCFC7; --primary-soft:#0F2B2A; --primary-ink:#A7E0DB;
+  --success:#8FB975; --success-soft:#1C2915; --success-ink:#BFD8A8;
+  --warning:#D9A85C; --warning-soft:#2A2113; --warning-ink:#EBC894;
+  --danger:#D97A6C; --danger-soft:#2E1714; --danger-ink:#F0A89C;
+  --chart-1:#4FBDB5; --chart-2:#D4A262; --chart-3:#8FA8D8; --chart-4:#B099C4;
+  --shadow-card: 0 1px 2px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.45);
+  --shadow-modal: 0 4px 12px rgba(0,0,0,.45), 0 16px 40px rgba(0,0,0,.60);
+  --shadow-tooltip: 0 2px 6px rgba(0,0,0,.45), 0 8px 20px rgba(0,0,0,.55);
+  background: var(--bg); color: var(--text);
+}
+
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; font-family: var(--font-sans); background:#0a0b09; color:#EDEBE3; -webkit-font-smoothing: antialiased; }
+
+/* ================================================================
+   STAGE — two desktop frames side by side
+================================================================ */
+.stage {
+  min-height: 100vh;
+  padding: 28px 24px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: center;
+  background:
+    radial-gradient(1200px 600px at 30% 0%, rgba(79,189,181,0.06), transparent 60%),
+    radial-gradient(900px 500px at 80% 100%, rgba(122,90,140,0.05), transparent 60%),
+    #0a0b09;
+}
+.stage__head {
+  width: min(1440px, 100%);
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 4px 4px;
+}
+.stage__title {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: #EDEBE3;
+}
+.stage__sub {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #72766B;
+}
+.stage__nav {
+  display: flex; gap: 6px;
+  padding: 4px;
+  background: #151612;
+  border: 1px solid #2a2c25;
+  border-radius: 999px;
+}
+.stage__nav button {
+  border: 0; background: transparent; cursor: pointer;
+  color: #A8ACA0; font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+  padding: 7px 14px; border-radius: 999px;
+  letter-spacing: -0.005em;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.stage__nav button[aria-pressed="true"] { background: #EDEBE3; color: #141512; }
+
+.frames {
+  width: min(1440px, 100%);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* ================================================================
+   DESKTOP WINDOW CHROME
+================================================================ */
+.win {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.04);
+}
+.win__bar {
+  height: 34px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.win__dots { display: flex; gap: 6px; }
+.win__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
+.win__url {
+  flex: 1;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-subtle);
+  letter-spacing: 0.02em;
+}
+.win__body {
+  background: var(--bg);
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  min-height: 820px;
+}
+
+/* ================================================================
+   SIDEBAR
+================================================================ */
+.side {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: var(--s-5) var(--s-3);
+  display: flex; flex-direction: column;
+  gap: var(--s-5);
+}
+.side__brand {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 8px;
+}
+.side__mark {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--primary); color: var(--text-inverse);
+  display: grid; place-items: center;
+  font-family: var(--font-mono); font-weight: 600; font-size: 14px;
+}
+.side__name {
+  font-size: 15px; font-weight: 600; letter-spacing: -0.01em;
+}
+.side__group-label {
+  font-family: var(--font-mono); font-size: 10px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-subtle);
+  padding: 0 8px; margin-bottom: 6px;
+}
+.side__nav { display: flex; flex-direction: column; gap: 1px; }
+.side__link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 0; background: transparent; text-align: left;
+  font-family: var(--font-sans);
+  letter-spacing: -0.005em;
+}
+.side__link:hover { background: var(--surface-2); color: var(--text); }
+.side__link[aria-current="page"] {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+}
+.side__icon { width: 16px; height: 16px; flex: none; opacity: 0.9; }
+
+.side__footer {
+  margin-top: auto;
+  padding: var(--s-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+}
+.side__balance-label {
+  font-family: var(--font-mono); font-size: 10px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-subtle);
+  margin-bottom: 4px;
+}
+.side__balance-amt {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-size: 18px; font-weight: 500; letter-spacing: -0.01em;
+}
+.side__balance-sub {
+  font-size: 11px; color: var(--text-muted); margin-top: 4px;
+}
+
+/* ================================================================
+   CONTENT
+================================================================ */
+.content {
+  padding: var(--s-6) var(--s-6) var(--s-7);
+  overflow-y: auto;
+  max-height: 820px;
+}
+.content--compact { padding: var(--s-5) var(--s-6); }
+
+.page-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: var(--s-5);
+  gap: var(--s-4);
+}
+.page-head__title {
+  font-size: var(--fs-xl); font-weight: 600;
+  letter-spacing: -0.025em; margin: 0;
+  line-height: 1.1;
+}
+.page-head__sub {
+  font-size: 13px; color: var(--text-muted); margin: 4px 0 0;
+}
+.page-head__actions { display: flex; gap: var(--s-2); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid transparent; border-radius: var(--r-button);
+  padding: 8px 14px;
+  font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+  cursor: pointer; letter-spacing: -0.005em;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.btn--primary { background: var(--primary); color: var(--text-inverse); }
+.btn--primary:hover { background: var(--primary-hover); }
+.btn--ghost { background: transparent; color: var(--text); border-color: var(--border-strong); }
+.btn--ghost:hover { background: var(--surface-2); }
+.btn--danger { background: var(--danger); color: #fff; }
+.btn--sm { padding: 5px 10px; font-size: 12px; }
+.btn--icon { padding: 6px 8px; }
+
+/* Badges */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: var(--r-badge);
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.badge--positive { background: var(--success-soft); color: var(--success-ink); }
+.badge--negative { background: var(--danger-soft); color: var(--danger-ink); }
+.badge--warning  { background: var(--warning-soft); color: var(--warning-ink); }
+.badge--neutral  { background: var(--surface-2); color: var(--text-muted); }
+.badge__dot { width: 5px; height: 5px; border-radius: 99px; background: currentColor; opacity: 0.75; }
+
+/* Card */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+.card__head {
+  padding: var(--s-4) var(--s-5);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card__title {
+  font-size: 13px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 0;
+  font-family: var(--font-mono);
+}
+.card__body { padding: var(--s-5); }
+
+/* ================================================================
+   MONTHLY OVERVIEW
+================================================================ */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  padding: var(--s-4) var(--s-5);
+  box-shadow: var(--shadow-card);
+}
+.stat__label {
+  font-family: var(--font-mono); font-size: 10px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-subtle);
+  margin-bottom: 6px;
+}
+.stat__value {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-size: 26px; font-weight: 500; letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.stat__value--danger { color: var(--danger); }
+.stat__value--success { color: var(--success); }
+.stat__sub {
+  font-size: 12px; color: var(--text-muted); margin-top: 4px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+.month-nav {
+  display: flex; align-items: center; gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 2px;
+}
+.month-nav__btn {
+  background: transparent; border: 0; cursor: pointer;
+  width: 28px; height: 28px; border-radius: 8px;
+  display: grid; place-items: center;
+  color: var(--text-muted);
+}
+.month-nav__btn:hover { background: var(--surface-2); color: var(--text); }
+.month-nav__label {
+  padding: 0 10px;
+  font-size: 13px; font-weight: 500;
+  min-width: 110px; text-align: center;
+  letter-spacing: -0.005em;
+}
+
+.chart-card { margin-bottom: var(--s-4); }
+.chart-wrap { padding: var(--s-3) var(--s-4) var(--s-2); }
+.chart-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 0 var(--s-2) var(--s-3);
+}
+.chart-head__title { font-size: 14px; font-weight: 600; margin: 0; }
+.chart-head__meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); }
+.chart-svg { width: 100%; height: 240px; display: block; }
+
+.legend {
+  display: flex; gap: var(--s-4); padding: var(--s-2) var(--s-4) var(--s-3); flex-wrap: wrap;
+}
+.legend__item {
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 10px;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+.legend__sw { width: 10px; height: 10px; border-radius: 2px; }
+.legend__sw--dashed { background: none !important; border-top: 1.5px dashed currentColor; height: 0; width: 14px; border-radius: 0; }
+
+/* Upcoming list */
+.up-list { padding: 0; }
+.up-row {
+  display: grid;
+  grid-template-columns: 92px 1fr auto auto;
+  gap: var(--s-4);
+  align-items: center;
+  padding: var(--s-3) var(--s-5);
+  border-bottom: 1px solid var(--border);
+}
+.up-row:last-child { border-bottom: 0; }
+.up-date {
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--text-muted); letter-spacing: 0.02em;
+}
+.up-label { font-size: 14px; font-weight: 500; }
+.up-label__sub { font-size: 12px; color: var(--text-subtle); margin-top: 1px; font-weight: 400; }
+.up-amt {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-size: 14px; font-weight: 500;
+}
+.up-amt--pos { color: var(--success); }
+.up-amt--neg { color: var(--text); }
+
+/* ================================================================
+   TIMELINE
+================================================================ */
+.tl {
+  display: flex; flex-direction: column; gap: 1px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.tl-day {
+  display: grid;
+  grid-template-columns: 72px 1fr 120px;
+  gap: var(--s-4);
+  padding: var(--s-3) var(--s-5);
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+.tl-day:first-child { border-top: 0; }
+.tl-day--risk { background: color-mix(in srgb, var(--danger-soft) 55%, transparent); }
+.tl-day--warn { background: color-mix(in srgb, var(--warning-soft) 55%, transparent); }
+.tl-day--ok   {  }
+.tl-date {
+  font-family: var(--font-mono); font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.tl-date__d { font-size: 18px; color: var(--text); text-transform: none; letter-spacing: -0.02em; display: block; font-weight: 500; margin-bottom: -2px; }
+.tl-txns { display: flex; flex-direction: column; gap: 3px; }
+.tl-txn {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13px;
+}
+.tl-txn__amt {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+}
+.tl-txn__amt--pos { color: var(--success); }
+.tl-txn__amt--neg { color: var(--text-muted); }
+.tl-bal {
+  text-align: right;
+}
+.tl-bal__val {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-size: 18px; font-weight: 500; letter-spacing: -0.01em;
+}
+.tl-bal__val--risk { color: var(--danger); }
+.tl-bal__val--warn { color: var(--warning); }
+.tl-bal__sub {
+  font-family: var(--font-mono); font-size: 10px;
+  color: var(--text-subtle);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-top: 2px;
+}
+.tl-empty {
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--text-subtle);
+  font-style: italic;
+}
+
+/* ================================================================
+   TRANSACTIONS TABLE
+================================================================ */
+.tbl {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.tbl__head, .tbl__row {
+  display: grid;
+  grid-template-columns: 1.6fr 0.9fr 1fr 1.2fr 1fr 40px;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-5);
+}
+.tbl__head {
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 10px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-subtle);
+}
+.tbl__row {
+  border-top: 1px solid var(--border);
+  font-size: 13.5px;
+}
+.tbl__row:hover { background: var(--surface-2); cursor: pointer; }
+.tbl__label { font-weight: 500; }
+.tbl__amt {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.tbl__amt--pos { color: var(--success); }
+.tbl__amt--neg { color: var(--text); }
+.tbl__date {
+  font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);
+}
+.tbl__more {
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--text-subtle); font-size: 16px; border-radius: 6px;
+  width: 28px; height: 28px; display: grid; place-items: center;
+}
+.tbl__more:hover { background: var(--surface); color: var(--text); }
+
+/* ================================================================
+   MODAL
+================================================================ */
+.modal-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(10, 11, 9, 0.45);
+  backdrop-filter: blur(2px);
+  display: grid; place-items: center;
+  z-index: 50;
+  padding: 40px;
+}
+.modal {
+  width: 100%; max-width: 460px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-modal);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+}
+.modal__head {
+  padding: var(--s-5) var(--s-5) var(--s-3);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal__title {
+  font-size: 18px; font-weight: 600; letter-spacing: -0.015em; margin: 0;
+}
+.modal__close {
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--text-subtle); font-size: 18px;
+  width: 28px; height: 28px; border-radius: 8px;
+  display: grid; place-items: center;
+}
+.modal__close:hover { background: var(--surface-2); color: var(--text); }
+.modal__body { padding: 0 var(--s-5) var(--s-4); display: flex; flex-direction: column; gap: var(--s-3); }
+.modal__foot {
+  padding: var(--s-4) var(--s-5);
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: var(--s-3);
+}
+.modal__preview {
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--text-muted);
+  max-width: 220px;
+  line-height: 1.5;
+}
+.modal__actions { display: flex; gap: var(--s-2); }
+
+.type-toggle {
+  display: inline-flex;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 2px;
+}
+.type-toggle button {
+  border: 0; background: transparent; cursor: pointer;
+  font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+  color: var(--text-muted);
+  padding: 6px 14px; border-radius: 8px;
+}
+.type-toggle button[aria-pressed="true"] {
+  background: var(--surface); color: var(--text);
+  box-shadow: var(--shadow-card);
+}
+
+/* Form fields */
+.field { display: grid; gap: 4px; }
+.field__label {
+  font-family: var(--font-sans); font-size: 11px; font-weight: 500;
+  color: var(--text-muted); letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.input, .select {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-input);
+  padding: 9px 11px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--text);
+  width: 100%;
+}
+.input--mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.input:focus, .select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+
+/* ================================================================
+   SETTINGS + INSTALLMENTS
+================================================================ */
+.settings-group {
+  display: flex; flex-direction: column; gap: var(--s-4);
+  max-width: 620px;
+}
+.settings-row {
+  display: grid; grid-template-columns: 1fr 280px;
+  gap: var(--s-5);
+  padding: var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  align-items: center;
+}
+.settings-row__label {
+  font-size: 14px; font-weight: 600; margin-bottom: 2px;
+}
+.settings-row__help {
+  font-size: 12.5px; color: var(--text-muted); line-height: 1.5;
+}
+.slider {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 4px;
+  background: var(--surface-2);
+  border-radius: 99px;
+  outline: none;
+  margin: 8px 0 4px;
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--primary);
+  cursor: pointer;
+  border: 3px solid var(--surface);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.slider::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--primary); cursor: pointer;
+  border: 3px solid var(--surface);
+}
+.slider-row {
+  display: flex; align-items: baseline; justify-content: space-between;
+  font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle);
+}
+.slider-val {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-size: 16px; font-weight: 500;
+  color: var(--text);
+}
+
+/* Installments */
+.inst-card { margin-bottom: var(--s-4); }
+.inst-row {
+  display: grid;
+  grid-template-columns: 1fr 100px 100px 120px;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-5);
+  align-items: center;
+  border-top: 1px solid var(--border);
+}
+.inst-row:first-child { border-top: 0; }
+.inst-row__progress {
+  height: 6px;
+  background: var(--surface-2);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.inst-row__bar {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 99px;
+}
+
+.empty-slot {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--r-card);
+  padding: var(--s-6);
+  text-align: center;
+  background: transparent;
+  color: var(--text-subtle);
+}
+.empty-slot__title { font-size: 14px; font-weight: 500; color: var(--text-muted); margin-bottom: 4px; }
+.empty-slot__sub { font-size: 12px; }
+
+/* Tooltip on chart */
+.tooltip {
+  position: absolute;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow-tooltip);
+  font-size: 12px;
+  pointer-events: none;
+  min-width: 140px;
+  z-index: 10;
+}
+.tooltip__date { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-subtle); margin-bottom: 4px; }
+.tooltip__bal { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 500; }
+
+/* Tweaks panel */
+.tweaks {
+  position: fixed;
+  right: 20px; bottom: 20px;
+  width: 280px;
+  background: #1a1b17;
+  border: 1px solid #2e2f28;
+  border-radius: 14px;
+  color: #EDEBE3;
+  padding: 14px 16px;
+  font-family: var(--font-sans);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  z-index: 100;
+  display: none;
+}
+.tweaks--open { display: block; }
+.tweaks__head {
+  font-family: var(--font-mono); font-size: 10px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: #72766B;
+  margin-bottom: 12px;
+  display: flex; justify-content: space-between;
+}
+.tweaks__row { margin-bottom: 12px; }
+.tweaks__row:last-child { margin-bottom: 0; }
+.tweaks__label {
+  font-size: 12px; color: #A8ACA0; margin-bottom: 4px;
+  display: flex; justify-content: space-between;
+}
+.tweaks__val { font-family: var(--font-mono); color: #EDEBE3; }
+.tweaks .slider { background: #2e2f28; }
+.tweaks .slider::-webkit-slider-thumb { background: #4FBDB5; border-color: #1a1b17; }
+
+/* Small icons */
+.i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useMemo, useEffect, useRef } = React;
+
+// ============================================================
+// TWEAK DEFAULTS (editable in-page)
+// ============================================================
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "startingBalance": 3200,
+  "cushion": 500
+}/*EDITMODE-END*/;
+
+// ============================================================
+// SAMPLE DATA — recurring transactions
+// ============================================================
+const TODAY = new Date(2026, 3, 21); // Apr 21, 2026 (month 0-indexed)
+
+const RECURRING = [
+  { id: 1, label: "Salary",        type: "income",  amount: 3200,  freq: "biweekly",  start: "2026-04-24", anchor: "Fridays" },
+  { id: 2, label: "Rent",          type: "expense", amount: 1850,  freq: "monthly",   start: "2026-04-01", anchor: "1st" },
+  { id: 3, label: "Electricity",   type: "expense", amount: 118,   freq: "monthly",   start: "2026-04-12", anchor: "12th" },
+  { id: 4, label: "Internet",      type: "expense", amount: 75,    freq: "monthly",   start: "2026-04-18", anchor: "18th" },
+  { id: 5, label: "Groceries",     type: "expense", amount: 220,   freq: "biweekly",  start: "2026-04-22", anchor: "Wednesdays" },
+  { id: 6, label: "Spotify",       type: "expense", amount: 11.99, freq: "monthly",   start: "2026-04-05", anchor: "5th" },
+  { id: 7, label: "Phone",         type: "expense", amount: 52,    freq: "monthly",   start: "2026-04-14", anchor: "14th" },
+  { id: 8, label: "Gym",           type: "expense", amount: 38,    freq: "monthly",   start: "2026-04-08", anchor: "8th" },
+  { id: 9, label: "Car insurance", type: "expense", amount: 640,   freq: "quarterly", start: "2026-05-10", anchor: "10th" },
+  { id: 10, label: "Tax refund",   type: "income",  amount: 820,   freq: "once",      start: "2026-04-28", anchor: "One-time" },
+];
+
+const INSTALLMENTS = [
+  { id: 1, label: "Annual insurance", total: 1680, paid: 3, of: 12, per: 140, next: "May 1" },
+  { id: 2, label: "Camera purchase",  total: 1200, paid: 2, of:  6, per: 200, next: "Apr 28" },
+];
+
+// ============================================================
+// DATE HELPERS
+// ============================================================
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+function addDays(d, n){ const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+function sameDay(a, b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+function parseISO(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
+function monthDays(year, monthIdx){
+  const days = [];
+  const d = new Date(year, monthIdx, 1);
+  while (d.getMonth() === monthIdx){
+    days.push(new Date(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return days;
+}
+
+// Expand a recurring txn to occurrences in [start, end]
+function occurrences(t, start, end){
+  const out = [];
+  const startD = parseISO(t.start);
+  let d = new Date(startD);
+  const push = (date) => {
+    if (date >= start && date <= end) out.push({ date: new Date(date), amount: t.amount, type: t.type, label: t.label, id: t.id });
+  };
+  if (t.freq === "once") { push(startD); return out; }
+  const capEnd = addDays(end, 1);
+  let safety = 0;
+  while (d <= capEnd && safety < 800) {
+    safety++;
+    push(d);
+    if (t.freq === "biweekly") d = addDays(d, 14);
+    else if (t.freq === "monthly") { d = new Date(d); d.setMonth(d.getMonth()+1); }
+    else if (t.freq === "quarterly") { d = new Date(d); d.setMonth(d.getMonth()+3); }
+    else if (t.freq === "semiannually") { d = new Date(d); d.setMonth(d.getMonth()+6); }
+    else if (t.freq === "annually") { d = new Date(d); d.setFullYear(d.getFullYear()+1); }
+    else break;
+  }
+  return out;
+}
+
+// Project daily balance from startBalance forward across range
+function projectDaily(year, monthIdx, startBal, recurring){
+  const days = monthDays(year, monthIdx);
+  const rangeStart = days[0];
+  const rangeEnd = days[days.length-1];
+  // Expand all occurrences for month
+  const all = [];
+  recurring.forEach(t => {
+    occurrences(t, rangeStart, rangeEnd).forEach(o => all.push(o));
+  });
+  // group by date
+  const byDay = new Map();
+  all.forEach(o => {
+    const k = o.date.toDateString();
+    if (!byDay.has(k)) byDay.set(k, []);
+    byDay.get(k).push(o);
+  });
+  // running balance
+  let bal = startBal;
+  return days.map(d => {
+    const txns = byDay.get(d.toDateString()) || [];
+    const delta = txns.reduce((s,t) => s + (t.type==="income" ? t.amount : -t.amount), 0);
+    bal = bal + delta;
+    return { date: d, txns, balance: bal, delta };
+  });
+}
+
+function fmtMoney(n, showSign=false){
+  const abs = Math.abs(n);
+  const s = abs.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (showSign) return (n >= 0 ? "+$" : "−$") + s;
+  return (n < 0 ? "−$" : "$") + s;
+}
+function fmtDateShort(d){ return `${DOW[d.getDay()]}, ${MONTHS[d.getMonth()].slice(0,3)} ${d.getDate()}`; }
+
+// ============================================================
+// ICONS
+// ============================================================
+const Icon = {
+  home:    <svg className="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>,
+  timeline:<svg className="i" viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h18"/></svg>,
+  list:    <svg className="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>,
+  split:   <svg className="i" viewBox="0 0 24 24"><path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5M12 3v18"/></svg>,
+  gear:    <svg className="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.65 1.65 0 0 0-1.8-.3 1.65 1.65 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.65 1.65 0 0 0-1-1.5 1.65 1.65 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.65 1.65 0 0 0 .3-1.8 1.65 1.65 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.65 1.65 0 0 0 1.8.3 1.65 1.65 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.65 1.65 0 0 0 1 1.5 1.65 1.65 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.65 1.65 0 0 0-.3 1.8V9a1.65 1.65 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.65 1.65 0 0 0-1.5 1z"/></svg>,
+  plus:    <svg className="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>,
+  left:    <svg className="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>,
+  right:   <svg className="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>,
+  close:   <svg className="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>,
+  more:    <svg className="i" viewBox="0 0 24 24"><circle cx="12" cy="6" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="18" r="1"/></svg>,
+  down:    <svg className="i" viewBox="0 0 24 24" style={{width:10,height:10}}><path d="M7 10l5 5 5-5"/></svg>,
+};
+
+// ============================================================
+// SIDEBAR
+// ============================================================
+function Sidebar({ screen, setScreen, startBal }){
+  const links = [
+    { id: "overview",     label: "Overview",     icon: Icon.home },
+    { id: "timeline",     label: "Timeline",     icon: Icon.timeline },
+    { id: "transactions", label: "Transactions", icon: Icon.list },
+    { id: "installments", label: "Installments", icon: Icon.split },
+    { id: "settings",     label: "Settings",     icon: Icon.gear },
+  ];
+  return (
+    <nav className="side">
+      <div className="side__brand">
+        <div className="side__mark">$</div>
+        <div className="side__name">Cashflow</div>
+      </div>
+      <div>
+        <div className="side__group-label">Views</div>
+        <div className="side__nav">
+          {links.map(l => (
+            <button
+              key={l.id}
+              className="side__link"
+              aria-current={screen === l.id ? "page" : undefined}
+              onClick={() => setScreen(l.id)}
+            >
+              {l.icon}
+              <span>{l.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="side__footer">
+        <div className="side__balance-label">Current balance</div>
+        <div className="side__balance-amt">${startBal.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+        <div className="side__balance-sub">As of {fmtDateShort(TODAY)}</div>
+      </div>
+    </nav>
+  );
+}
+
+// ============================================================
+// CHART — SVG area chart
+// ============================================================
+function BalanceChart({ daily, cushion, startBal }){
+  const W = 760, H = 240;
+  const padL = 44, padR = 16, padT = 16, padB = 28;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+
+  const balances = daily.map(d => d.balance);
+  const allVals = [...balances, startBal, cushion, 0];
+  const yMax = Math.max(...allVals) * 1.08;
+  const yMin = Math.min(...allVals, cushion * 0.6);
+  const yRange = yMax - yMin || 1;
+
+  const xFor = (i) => padL + (i / (daily.length - 1)) * innerW;
+  const yFor = (v) => padT + (1 - (v - yMin) / yRange) * innerH;
+
+  // Build path
+  let balPath = "";
+  daily.forEach((d, i) => {
+    balPath += (i === 0 ? "M" : "L") + xFor(i) + "," + yFor(d.balance);
+  });
+  const areaPath = balPath + ` L ${xFor(daily.length-1)},${padT+innerH} L ${xFor(0)},${padT+innerH} Z`;
+
+  // Y gridlines
+  const ticks = 4;
+  const yTicks = [];
+  for (let i = 0; i <= ticks; i++){
+    const v = yMin + (yRange * i) / ticks;
+    yTicks.push({ v, y: yFor(v) });
+  }
+
+  // Find low point
+  const lowIdx = balances.indexOf(Math.min(...balances));
+
+  // Hover
+  const [hoverIdx, setHoverIdx] = useState(null);
+  const svgRef = useRef(null);
+
+  const onMove = (e) => {
+    const r = svgRef.current.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * W;
+    if (x < padL || x > W - padR) { setHoverIdx(null); return; }
+    const i = Math.round(((x - padL) / innerW) * (daily.length - 1));
+    setHoverIdx(Math.max(0, Math.min(daily.length - 1, i)));
+  };
+
+  return (
+    <div style={{position:"relative"}}>
+      <svg
+        ref={svgRef}
+        className="chart-svg"
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        onMouseMove={onMove}
+        onMouseLeave={() => setHoverIdx(null)}
+      >
+        <defs>
+          <linearGradient id="balFill" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%"   stopColor="var(--chart-1)" stopOpacity="0.38" />
+            <stop offset="100%" stopColor="var(--chart-1)" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+
+        {/* gridlines + y labels */}
+        <g>
+          {yTicks.map((t, i) => (
+            <g key={i}>
+              <line x1={padL} x2={W - padR} y1={t.y} y2={t.y} stroke="var(--border)" strokeWidth="1" />
+              <text x={padL - 8} y={t.y + 3} textAnchor="end"
+                    fontSize="10" fontFamily="var(--font-mono)"
+                    fill="var(--text-subtle)"
+                    letterSpacing="0.04em">
+                ${Math.round(t.v).toLocaleString()}
+              </text>
+            </g>
+          ))}
+        </g>
+
+        {/* cushion line */}
+        <line x1={padL} x2={W - padR} y1={yFor(cushion)} y2={yFor(cushion)}
+              stroke="var(--chart-4)" strokeWidth="1.5" strokeDasharray="4,4" />
+        <text x={W - padR} y={yFor(cushion) - 6} textAnchor="end"
+              fontSize="10" fontFamily="var(--font-mono)"
+              fill="var(--chart-4)" letterSpacing="0.04em">
+          cushion ${cushion}
+        </text>
+
+        {/* area */}
+        <path d={areaPath} fill="url(#balFill)" />
+        <path d={balPath} fill="none" stroke="var(--chart-1)" strokeWidth="2" strokeLinejoin="round" />
+
+        {/* inflow/outflow markers (only on txn days) */}
+        {daily.map((d, i) => {
+          if (!d.txns.length) return null;
+          const hasInflow = d.txns.some(t => t.type === "income");
+          const hasOutflow = d.txns.some(t => t.type === "expense");
+          return (
+            <g key={i}>
+              {hasInflow && <circle cx={xFor(i)} cy={yFor(d.balance)} r="3" fill="var(--chart-3)" />}
+              {hasOutflow && !hasInflow && <circle cx={xFor(i)} cy={yFor(d.balance)} r="2.5" fill="var(--chart-2)" />}
+            </g>
+          );
+        })}
+
+        {/* low point */}
+        <circle cx={xFor(lowIdx)} cy={yFor(balances[lowIdx])} r="5"
+                fill="none" stroke="var(--danger)" strokeWidth="1.5"/>
+        <circle cx={xFor(lowIdx)} cy={yFor(balances[lowIdx])} r="2.5"
+                fill="var(--danger)" />
+
+        {/* X axis dates */}
+        {daily.map((d, i) => {
+          if (d.date.getDate() === 1 || d.date.getDate() === 10 || d.date.getDate() === 20 || d.date.getDate() === daily.length) {
+            return (
+              <text key={i} x={xFor(i)} y={H - 8} textAnchor="middle"
+                    fontSize="10" fontFamily="var(--font-mono)"
+                    fill="var(--text-subtle)" letterSpacing="0.04em">
+                {d.date.getDate()}
+              </text>
+            );
+          }
+          return null;
+        })}
+
+        {/* Hover crosshair */}
+        {hoverIdx !== null && (
+          <g>
+            <line x1={xFor(hoverIdx)} x2={xFor(hoverIdx)} y1={padT} y2={padT + innerH}
+                  stroke="var(--border-strong)" strokeWidth="1" strokeDasharray="3,3" />
+            <circle cx={xFor(hoverIdx)} cy={yFor(daily[hoverIdx].balance)} r="4"
+                    fill="var(--surface)" stroke="var(--chart-1)" strokeWidth="2" />
+          </g>
+        )}
+      </svg>
+
+      {hoverIdx !== null && (
+        <div className="tooltip" style={{
+          left: `calc(${(xFor(hoverIdx) / W) * 100}% - 70px)`,
+          top: `calc(${(yFor(daily[hoverIdx].balance) / H) * 100}% - 70px)`,
+        }}>
+          <div className="tooltip__date">{fmtDateShort(daily[hoverIdx].date)}</div>
+          <div className="tooltip__bal">${daily[hoverIdx].balance.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+          {daily[hoverIdx].txns.length > 0 && (
+            <div style={{marginTop:6, fontSize:11, color:"var(--text-muted)"}}>
+              {daily[hoverIdx].txns.map((t,i) => (
+                <div key={i} style={{display:"flex", justifyContent:"space-between", gap:8}}>
+                  <span>{t.label}</span>
+                  <span className="tooltip__bal" style={{fontSize:11, color: t.type==="income" ? "var(--success)" : "var(--text-muted)"}}>
+                    {t.type==="income" ? "+" : "−"}${t.amount.toFixed(2)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+// MONTH NAV
+// ============================================================
+function MonthNav({ year, monthIdx, onPrev, onNext }) {
+  return (
+    <div className="month-nav">
+      <button className="month-nav__btn" onClick={onPrev} aria-label="Previous month">{Icon.left}</button>
+      <div className="month-nav__label">{MONTHS[monthIdx]} {year}</div>
+      <button className="month-nav__btn" onClick={onNext} aria-label="Next month">{Icon.right}</button>
+    </div>
+  );
+}
+
+// ============================================================
+// OVERVIEW SCREEN
+// ============================================================
+function Overview({ year, monthIdx, setMonth, startBal, cushion, openAdd }){
+  const daily = useMemo(
+    () => projectDaily(year, monthIdx, startBal, RECURRING),
+    [year, monthIdx, startBal]
+  );
+  const inflows  = daily.reduce((s,d) => s + d.txns.filter(t => t.type==="income").reduce((a,b) => a + b.amount, 0), 0);
+  const outflows = daily.reduce((s,d) => s + d.txns.filter(t => t.type==="expense").reduce((a,b) => a + b.amount, 0), 0);
+  const low = daily.reduce((m,d) => d.balance < m.balance ? d : m, daily[0]);
+  const end = daily[daily.length - 1];
+  const belowCushion = low.balance < cushion;
+
+  // upcoming — next 5 txns this month after today
+  const upcoming = [];
+  daily.forEach(d => {
+    if (d.date >= TODAY) d.txns.forEach(t => upcoming.push({ ...t, date: d.date }));
+  });
+  upcoming.sort((a,b) => a.date - b.date);
+  const topUpcoming = upcoming.slice(0, 6);
+
+  const prev = () => {
+    const d = new Date(year, monthIdx - 1, 1);
+    setMonth(d.getFullYear(), d.getMonth());
+  };
+  const next = () => {
+    const d = new Date(year, monthIdx + 1, 1);
+    setMonth(d.getFullYear(), d.getMonth());
+  };
+
+  return (
+    <div className="content">
+      <div className="page-head">
+        <div>
+          <h1 className="page-head__title">Overview</h1>
+          <p className="page-head__sub">{fmtDateShort(TODAY)} · projected 31 days</p>
+        </div>
+        <div className="page-head__actions">
+          <MonthNav year={year} monthIdx={monthIdx} onPrev={prev} onNext={next} />
+          <button className="btn btn--primary" onClick={openAdd}>{Icon.plus}<span>Add transaction</span></button>
+        </div>
+      </div>
+
+      <div className="stat-row">
+        <div className="stat">
+          <div className="stat__label">End of month</div>
+          <div className="stat__value">${end.balance.toFixed(2)}</div>
+          <div className="stat__sub">
+            <span className={"badge " + (end.balance >= startBal ? "badge--positive" : "badge--negative")}>
+              <span className="badge__dot"/>{fmtMoney(end.balance - startBal, true)}
+            </span>
+            <span>vs. start</span>
+          </div>
+        </div>
+        <div className="stat">
+          <div className="stat__label">Lowest point</div>
+          <div className={"stat__value " + (belowCushion ? "stat__value--danger" : "")}>${low.balance.toFixed(2)}</div>
+          <div className="stat__sub">
+            <span>on {fmtDateShort(low.date)}</span>
+            {belowCushion && <span className="badge badge--negative"><span className="badge__dot"/>below cushion</span>}
+          </div>
+        </div>
+        <div className="stat">
+          <div className="stat__label">Inflows</div>
+          <div className="stat__value stat__value--success">+${inflows.toFixed(2)}</div>
+          <div className="stat__sub">
+            <span>across {daily.filter(d => d.txns.some(t => t.type==="income")).length} days</span>
+          </div>
+        </div>
+        <div className="stat">
+          <div className="stat__label">Outflows</div>
+          <div className="stat__value">−${outflows.toFixed(2)}</div>
+          <div className="stat__sub">
+            <span>across {daily.filter(d => d.txns.some(t => t.type==="expense")).length} days</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="card chart-card">
+        <div className="card__head">
+          <h3 className="card__title">Daily balance · {MONTHS[monthIdx]}</h3>
+          <div className="chart-head__meta">starting ${startBal.toFixed(2)}</div>
+        </div>
+        <div className="chart-wrap">
+          <BalanceChart daily={daily} cushion={cushion} startBal={startBal} />
+        </div>
+        <div className="legend">
+          <span className="legend__item"><span className="legend__sw" style={{background:"var(--chart-1)"}}/>balance</span>
+          <span className="legend__item"><span className="legend__sw" style={{background:"var(--chart-3)"}}/>inflow</span>
+          <span className="legend__item"><span className="legend__sw" style={{background:"var(--chart-2)"}}/>outflow</span>
+          <span className="legend__item" style={{color:"var(--chart-4)"}}><span className="legend__sw legend__sw--dashed"/>cushion</span>
+          <span className="legend__item" style={{color:"var(--danger)"}}><span className="legend__sw" style={{background:"var(--danger)", borderRadius:99}}/>low point</span>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card__head">
+          <h3 className="card__title">Next up</h3>
+          <span className="chart-head__meta">{upcoming.length} events · {MONTHS[monthIdx]}</span>
+        </div>
+        <div className="up-list">
+          {topUpcoming.map((t, i) => (
+            <div key={i} className="up-row">
+              <div className="up-date">{fmtDateShort(t.date)}</div>
+              <div>
+                <div className="up-label">{t.label}</div>
+                <div className="up-label__sub">
+                  {RECURRING.find(r => r.id === t.id)?.freq === "once" ? "One-time" : (RECURRING.find(r => r.id === t.id)?.freq || "").replace(/^./, c => c.toUpperCase())}
+                </div>
+              </div>
+              <div className={"up-amt " + (t.type === "income" ? "up-amt--pos" : "up-amt--neg")}>
+                {t.type === "income" ? "+" : "−"}${t.amount.toFixed(2)}
+              </div>
+              <span className={"badge " + (t.type === "income" ? "badge--positive" : "badge--neutral")}>
+                {t.type === "income" ? "income" : "expense"}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// TIMELINE SCREEN
+// ============================================================
+function Timeline({ year, monthIdx, setMonth, startBal, cushion }){
+  const daily = useMemo(
+    () => projectDaily(year, monthIdx, startBal, RECURRING),
+    [year, monthIdx, startBal]
+  );
+  const prev = () => { const d = new Date(year, monthIdx - 1, 1); setMonth(d.getFullYear(), d.getMonth()); };
+  const next = () => { const d = new Date(year, monthIdx + 1, 1); setMonth(d.getFullYear(), d.getMonth()); };
+
+  return (
+    <div className="content">
+      <div className="page-head">
+        <div>
+          <h1 className="page-head__title">Timeline</h1>
+          <p className="page-head__sub">Day-by-day projected balance</p>
+        </div>
+        <div className="page-head__actions">
+          <MonthNav year={year} monthIdx={monthIdx} onPrev={prev} onNext={next} />
+        </div>
+      </div>
+
+      <div className="tl">
+        {daily.map((d, i) => {
+          const isRisk = d.balance < cushion;
+          const isWarn = !isRisk && d.balance < cushion * 1.5;
+          const cls = isRisk ? "tl-day--risk" : isWarn ? "tl-day--warn" : "tl-day--ok";
+          return (
+            <div key={i} className={"tl-day " + cls}>
+              <div className="tl-date">
+                <span className="tl-date__d">{d.date.getDate()}</span>
+                {DOW[d.date.getDay()]}
+              </div>
+              <div className="tl-txns">
+                {d.txns.length === 0 ? (
+                  <div className="tl-empty">No activity</div>
+                ) : d.txns.map((t, j) => (
+                  <div key={j} className="tl-txn">
+                    <span>{t.label}</span>
+                    <span className={"tl-txn__amt " + (t.type === "income" ? "tl-txn__amt--pos" : "tl-txn__amt--neg")}>
+                      {t.type === "income" ? "+" : "−"}${t.amount.toFixed(2)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="tl-bal">
+                <div className={"tl-bal__val " + (isRisk ? "tl-bal__val--risk" : isWarn ? "tl-bal__val--warn" : "")}>
+                  ${d.balance.toFixed(2)}
+                </div>
+                <div className="tl-bal__sub">
+                  {isRisk ? "Below cushion" : isWarn ? "Thin cushion" : "Healthy"}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// TRANSACTIONS SCREEN + modal
+// ============================================================
+function Transactions({ openAdd, editId, setEditId }){
+  return (
+    <div className="content">
+      <div className="page-head">
+        <div>
+          <h1 className="page-head__title">Transactions</h1>
+          <p className="page-head__sub">{RECURRING.length} recurring streams · managed locally</p>
+        </div>
+        <div className="page-head__actions">
+          <button className="btn btn--ghost btn--sm">All types {Icon.down}</button>
+          <button className="btn btn--primary" onClick={openAdd}>{Icon.plus}<span>New</span></button>
+        </div>
+      </div>
+
+      <div className="tbl">
+        <div className="tbl__head">
+          <div>Label</div>
+          <div>Type</div>
+          <div>Amount</div>
+          <div>Frequency</div>
+          <div>Next</div>
+          <div></div>
+        </div>
+        {RECURRING.map(t => {
+          const next = occurrences(t, TODAY, addDays(TODAY, 365))[0];
+          return (
+            <div key={t.id} className="tbl__row" onClick={() => setEditId(t.id)}>
+              <div className="tbl__label">{t.label}</div>
+              <div>
+                <span className={"badge " + (t.type === "income" ? "badge--positive" : "badge--neutral")}>
+                  <span className="badge__dot"/>{t.type}
+                </span>
+              </div>
+              <div className={"tbl__amt " + (t.type === "income" ? "tbl__amt--pos" : "tbl__amt--neg")}>
+                {t.type === "income" ? "+$" : "−$"}{t.amount.toFixed(2)}
+              </div>
+              <div style={{fontSize:13, color:"var(--text-muted)"}}>
+                {t.freq === "once" ? "One-time" : t.freq.charAt(0).toUpperCase()+t.freq.slice(1)}
+                <span style={{color:"var(--text-subtle)", marginLeft:6, fontFamily:"var(--font-mono)", fontSize:11}}>· {t.anchor}</span>
+              </div>
+              <div className="tbl__date">{next ? fmtDateShort(next.date) : "—"}</div>
+              <button className="tbl__more" onClick={(e) => e.stopPropagation()}>{Icon.more}</button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// TRANSACTION MODAL
+// ============================================================
+function TxnModal({ onClose, editing }){
+  const initial = editing || { label: "", type: "expense", amount: "", freq: "monthly", start: "2026-04-21" };
+  const [type, setType] = useState(initial.type);
+  const [label, setLabel] = useState(initial.label);
+  const [amount, setAmount] = useState(initial.amount);
+  const [freq, setFreq] = useState(initial.freq);
+  const [start, setStart] = useState(initial.start);
+
+  const previewDates = useMemo(() => {
+    if (!start) return [];
+    const mock = { type, amount: +amount || 0, freq, start };
+    const occ = occurrences(mock, parseISO(start), addDays(parseISO(start), 365));
+    return occ.slice(0, 5).map(o => fmtDateShort(o.date));
+  }, [freq, start, type, amount]);
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal__head">
+          <h2 className="modal__title">{editing ? "Edit transaction" : "New transaction"}</h2>
+          <button className="modal__close" onClick={onClose}>{Icon.close}</button>
+        </div>
+        <div className="modal__body">
+
+          <div className="type-toggle" style={{alignSelf:"flex-start"}}>
+            <button aria-pressed={type === "expense"} onClick={() => setType("expense")}>Expense</button>
+            <button aria-pressed={type === "income"}  onClick={() => setType("income")}>Income</button>
+          </div>
+
+          <div className="field">
+            <label className="field__label">Label</label>
+            <input className="input" placeholder="e.g. Rent, Salary, Spotify"
+                   value={label} onChange={e => setLabel(e.target.value)} autoFocus/>
+          </div>
+
+          <div className="field-row">
+            <div className="field">
+              <label className="field__label">Amount</label>
+              <input className="input input--mono" placeholder="$0.00"
+                     value={amount} onChange={e => setAmount(e.target.value)} />
+            </div>
+            <div className="field">
+              <label className="field__label">Frequency</label>
+              <select className="select" value={freq} onChange={e => setFreq(e.target.value)}>
+                <option value="once">One-time</option>
+                <option value="biweekly">Bi-weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="quarterly">Quarterly</option>
+                <option value="semiannually">Semi-annually</option>
+                <option value="annually">Annually</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="field-row">
+            <div className="field">
+              <label className="field__label">Starts</label>
+              <input className="input input--mono" value={start} onChange={e => setStart(e.target.value)} />
+            </div>
+            <div className="field">
+              <label className="field__label">Ends</label>
+              <input className="input" placeholder="Indefinite" />
+            </div>
+          </div>
+
+        </div>
+        <div className="modal__foot">
+          <div className="modal__preview">
+            {previewDates.length > 0 && (
+              <>
+                <div style={{color:"var(--text-subtle)", fontSize:10, letterSpacing:"0.08em", textTransform:"uppercase", marginBottom:4}}>Next {previewDates.length} occurrences</div>
+                {previewDates.join(" · ")}
+              </>
+            )}
+          </div>
+          <div className="modal__actions">
+            <button className="btn btn--ghost" onClick={onClose}>Cancel</button>
+            <button className="btn btn--primary" onClick={onClose}>{editing ? "Save" : "Add"}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// INSTALLMENTS
+// ============================================================
+function Installments(){
+  return (
+    <div className="content">
+      <div className="page-head">
+        <div>
+          <h1 className="page-head__title">Installments</h1>
+          <p className="page-head__sub">Split big expenses into manageable pieces</p>
+        </div>
+        <div className="page-head__actions">
+          <button className="btn btn--primary">{Icon.plus}<span>New plan</span></button>
+        </div>
+      </div>
+
+      <div className="card inst-card">
+        <div className="card__head">
+          <h3 className="card__title">Active plans</h3>
+          <span className="chart-head__meta">{INSTALLMENTS.length} plans · $2,880 total</span>
+        </div>
+        {INSTALLMENTS.map(p => (
+          <div key={p.id} className="inst-row">
+            <div>
+              <div style={{fontSize:14, fontWeight:500}}>{p.label}</div>
+              <div style={{fontSize:12, color:"var(--text-muted)", marginTop:2}}>
+                {p.paid} of {p.of} paid · ${p.per.toFixed(2)}/mo · next {p.next}
+              </div>
+              <div className="inst-row__progress">
+                <div className="inst-row__bar" style={{width: `${(p.paid/p.of)*100}%`}}/>
+              </div>
+            </div>
+            <div style={{fontFamily:"var(--font-mono)", fontVariantNumeric:"tabular-nums", fontSize:13, color:"var(--text-muted)"}}>
+              ${(p.paid * p.per).toFixed(0)} paid
+            </div>
+            <div style={{fontFamily:"var(--font-mono)", fontVariantNumeric:"tabular-nums", fontSize:13, fontWeight:500}}>
+              ${p.total.toFixed(0)}
+            </div>
+            <button className="btn btn--ghost btn--sm">Manage</button>
+          </div>
+        ))}
+      </div>
+
+      <div className="empty-slot">
+        <div className="empty-slot__title">Got an annual bill coming?</div>
+        <div className="empty-slot__sub">Split it into installments and see it smoothed across your timeline.</div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function Settings({ startBal, setStartBal, cushion, setCushion }){
+  return (
+    <div className="content">
+      <div className="page-head">
+        <div>
+          <h1 className="page-head__title">Settings</h1>
+          <p className="page-head__sub">Local-first. Your data stays on this machine.</p>
+        </div>
+      </div>
+
+      <div className="settings-group">
+        <div className="settings-row">
+          <div>
+            <div className="settings-row__label">Starting balance</div>
+            <div className="settings-row__help">Your current account balance. All projections start from this figure, today.</div>
+          </div>
+          <div>
+            <div className="slider-val">${Number(startBal).toLocaleString()}</div>
+            <input className="slider" type="range" min="0" max="20000" step="50"
+                   value={startBal} onChange={e => setStartBal(+e.target.value)} />
+            <div className="slider-row"><span>$0</span><span>$20,000</span></div>
+          </div>
+        </div>
+
+        <div className="settings-row">
+          <div>
+            <div className="settings-row__label">Cushion threshold</div>
+            <div className="settings-row__help">Days projected below this amount are flagged red. Think of it as your "breathing room".</div>
+          </div>
+          <div>
+            <div className="slider-val">${Number(cushion).toLocaleString()}</div>
+            <input className="slider" type="range" min="0" max="3000" step="50"
+                   value={cushion} onChange={e => setCushion(+e.target.value)} />
+            <div className="slider-row"><span>$0</span><span>$3,000</span></div>
+          </div>
+        </div>
+
+        <div className="settings-row">
+          <div>
+            <div className="settings-row__label">Projection window</div>
+            <div className="settings-row__help">How far forward to project balances. Longer windows surface yearly and quarterly bills earlier.</div>
+          </div>
+          <div>
+            <select className="select" defaultValue="12">
+              <option value="3">3 months</option>
+              <option value="6">6 months</option>
+              <option value="12">12 months</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="settings-row">
+          <div>
+            <div className="settings-row__label">Data</div>
+            <div className="settings-row__help">Everything is stored in your local Postgres. Export, import, or wipe at will.</div>
+          </div>
+          <div style={{display:"flex", gap:8}}>
+            <button className="btn btn--ghost btn--sm">Export</button>
+            <button className="btn btn--ghost btn--sm">Import</button>
+            <button className="btn btn--ghost btn--sm" style={{color:"var(--danger)"}}>Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// SINGLE APP FRAME
+// ============================================================
+function AppFrame({ theme, screen, setScreen, year, monthIdx, setMonth, startBal, setStartBal, cushion, setCushion, modalOpen, setModalOpen, editId, setEditId }){
+
+  const ScreenComp = () => {
+    switch(screen){
+      case "overview":     return <Overview year={year} monthIdx={monthIdx} setMonth={setMonth} startBal={startBal} cushion={cushion} openAdd={() => setModalOpen(true)} />;
+      case "timeline":     return <Timeline year={year} monthIdx={monthIdx} setMonth={setMonth} startBal={startBal} cushion={cushion} />;
+      case "transactions": return <Transactions openAdd={() => setModalOpen(true)} editId={editId} setEditId={setEditId}/>;
+      case "installments": return <Installments/>;
+      case "settings":     return <Settings startBal={startBal} setStartBal={setStartBal} cushion={cushion} setCushion={setCushion} />;
+      default: return null;
+    }
+  };
+
+  const editing = editId != null ? RECURRING.find(r => r.id === editId) : null;
+  const effectiveModal = modalOpen || editId != null;
+
+  return (
+    <div className={"win theme-" + theme} data-screen-label={screen}>
+      <div className="win__bar">
+        <div className="win__dots"><span className="win__dot"/><span className="win__dot"/><span className="win__dot"/></div>
+        <div className="win__url">localhost:3000 — Cashflow · {theme} mode</div>
+      </div>
+      <div className="win__body" style={{position:"relative"}}>
+        <Sidebar screen={screen} setScreen={setScreen} startBal={startBal}/>
+        <ScreenComp/>
+        {effectiveModal && (
+          <TxnModal
+            editing={editing}
+            onClose={() => { setModalOpen(false); setEditId(null); }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// ROOT — both frames side by side, shared state
+// ============================================================
+function App(){
+  const saved = (() => { try { return JSON.parse(localStorage.getItem("cashflow-state") || "null"); } catch { return null; } })();
+  const [screen, setScreen]   = useState(saved?.screen   || "overview");
+  const [year, setYear]       = useState(saved?.year     ?? 2026);
+  const [monthIdx, setMonthIdx] = useState(saved?.monthIdx ?? 3);
+  const [startBal, setStartBal] = useState(saved?.startBal ?? TWEAK_DEFAULTS.startingBalance);
+  const [cushion, setCushion]   = useState(saved?.cushion  ?? TWEAK_DEFAULTS.cushion);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editId, setEditId] = useState(null);
+  const [tweaksOpen, setTweaksOpen] = useState(false);
+
+  const setMonth = (y, m) => { setYear(y); setMonthIdx(m); };
+
+  useEffect(() => {
+    localStorage.setItem("cashflow-state", JSON.stringify({ screen, year, monthIdx, startBal, cushion }));
+  }, [screen, year, monthIdx, startBal, cushion]);
+
+  // Tweaks protocol
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.data?.type === "__activate_edit_mode")   setTweaksOpen(true);
+      if (e.data?.type === "__deactivate_edit_mode") setTweaksOpen(false);
+    };
+    window.addEventListener("message", handler);
+    window.parent.postMessage({ type: "__edit_mode_available" }, "*");
+    return () => window.removeEventListener("message", handler);
+  }, []);
+
+  const updateTweak = (key, val) => {
+    if (key === "startingBalance") setStartBal(val);
+    if (key === "cushion") setCushion(val);
+    window.parent.postMessage({ type: "__edit_mode_set_keys", edits: { [key]: val } }, "*");
+  };
+
+  const screens = [
+    { id: "overview",     label: "Overview" },
+    { id: "timeline",     label: "Timeline" },
+    { id: "transactions", label: "Transactions" },
+    { id: "installments", label: "Installments" },
+    { id: "settings",     label: "Settings" },
+  ];
+
+  return (
+    <div className="stage">
+      <div className="stage__head">
+        <div>
+          <h1 className="stage__title">Cashflow — Prototype</h1>
+          <p className="stage__sub">5 screens · light + dark · 1440px desktop · local-first</p>
+        </div>
+        <div className="stage__nav" role="tablist">
+          {screens.map(s => (
+            <button key={s.id}
+                    aria-pressed={screen === s.id}
+                    onClick={() => setScreen(s.id)}>
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="frames">
+        <AppFrame
+          theme="light"
+          screen={screen} setScreen={setScreen}
+          year={year} monthIdx={monthIdx} setMonth={setMonth}
+          startBal={startBal} setStartBal={setStartBal}
+          cushion={cushion} setCushion={setCushion}
+          modalOpen={modalOpen} setModalOpen={setModalOpen}
+          editId={editId} setEditId={setEditId}
+        />
+        <AppFrame
+          theme="dark"
+          screen={screen} setScreen={setScreen}
+          year={year} monthIdx={monthIdx} setMonth={setMonth}
+          startBal={startBal} setStartBal={setStartBal}
+          cushion={cushion} setCushion={setCushion}
+          modalOpen={modalOpen} setModalOpen={setModalOpen}
+          editId={editId} setEditId={setEditId}
+        />
+      </div>
+
+      <div className={"tweaks " + (tweaksOpen ? "tweaks--open" : "")}>
+        <div className="tweaks__head">
+          <span>Tweaks</span>
+          <span style={{opacity:0.5}}>live</span>
+        </div>
+        <div className="tweaks__row">
+          <div className="tweaks__label">
+            <span>Starting balance</span>
+            <span className="tweaks__val">${Number(startBal).toLocaleString()}</span>
+          </div>
+          <input className="slider" type="range" min="0" max="20000" step="50"
+                 value={startBal} onChange={e => updateTweak("startingBalance", +e.target.value)}/>
+        </div>
+        <div className="tweaks__row">
+          <div className="tweaks__label">
+            <span>Cushion</span>
+            <span className="tweaks__val">${Number(cushion).toLocaleString()}</span>
+          </div>
+          <input className="slider" type="range" min="0" max="3000" step="50"
+                 value={cushion} onChange={e => updateTweak("cushion", +e.target.value)}/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,149 @@
+/* =============================================================
+   CASHFLOW — DESIGN TOKENS  v1.0
+   Source: Cashflow Design System (Claude Design)
+   ============================================================= */
+
+:root {
+  /* ---- Surface & background ---- */
+  --bg:            #F6F5F1;
+  --surface:       #FFFFFF;
+  --surface-2:     #F0EEE8;
+  --border:        #E4E1D8;
+  --border-strong: #CFCBBE;
+
+  /* ---- Text hierarchy ---- */
+  --text:          #1A1C1A;
+  --text-muted:    #5B5F58;
+  --text-subtle:   #8A8D83;
+  --text-inverse:  #FFFFFF;
+
+  /* ---- Primary — deep teal ---- */
+  --primary:       #0F6E6A;
+  --primary-hover: #0B5856;
+  --primary-soft:  #DBEBE9;
+  --primary-ink:   #063E3C;
+
+  /* ---- Semantic — financial signals ---- */
+  --success:       #4F7A3D;
+  --success-soft:  #E6EEDD;
+  --success-ink:   #2F4A23;
+
+  --warning:       #B8791C;
+  --warning-soft:  #F5EBD6;
+  --warning-ink:   #6E4810;
+
+  --danger:        #B24436;
+  --danger-soft:   #F5DFDB;
+  --danger-ink:    #6E2821;
+
+  --info:          #3C6E9E;
+  --info-soft:     #DCE8F2;
+
+  /* ---- Chart palette ---- */
+  --chart-1: #0F6E6A;   /* teal   — primary balance */
+  --chart-2: #9E6B2E;   /* amber  — outflows        */
+  --chart-3: #4F6DA8;   /* indigo — inflows         */
+  --chart-4: #7A5A8C;   /* plum   — cushion line    */
+
+  /* ---- Spacing — 4px base, 8 stops ---- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* ---- Radius ---- */
+  --r-badge:  9999px;
+  --r-input:  8px;
+  --r-button: 10px;
+  --r-card:   14px;
+  --r-modal:  18px;
+
+  /* ---- Shadows ---- */
+  --shadow-card:
+    0 1px 2px rgba(28, 30, 27, 0.04),
+    0 1px 3px rgba(28, 30, 27, 0.06);
+  --shadow-modal:
+    0 4px 12px rgba(28, 30, 27, 0.08),
+    0 16px 40px rgba(28, 30, 27, 0.12);
+  --shadow-tooltip:
+    0 2px 6px rgba(28, 30, 27, 0.10),
+    0 8px 20px rgba(28, 30, 27, 0.14);
+
+  /* ---- Typography ---- */
+  --font-sans: "Inter Tight", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --fs-xs:   11px;
+  --fs-sm:   13px;
+  --fs-base: 15px;
+  --fs-md:   17px;
+  --fs-lg:   22px;
+  --fs-xl:   30px;
+  --fs-2xl:  44px;
+
+  --lh-tight: 1.15;
+  --lh-snug:  1.35;
+  --lh-body:  1.55;
+
+  --w-regular: 400;
+  --w-medium:  500;
+  --w-semi:    600;
+  --w-bold:    700;
+
+  /* ---- Transitions ---- */
+  --t-fast: 120ms ease;
+  --t-base: 200ms ease;
+}
+
+/* ======================== DARK MODE ======================== */
+html[data-theme="dark"] {
+  --bg:            #141512;
+  --surface:       #1C1E1A;
+  --surface-2:     #24261F;
+  --border:        #2F3128;
+  --border-strong: #424538;
+
+  --text:          #EDEBE3;
+  --text-muted:    #A8ACA0;
+  --text-subtle:   #72766B;
+  --text-inverse:  #141512;
+
+  --primary:       #4FBDB5;
+  --primary-hover: #6BCFC7;
+  --primary-soft:  #0F2B2A;
+  --primary-ink:   #A7E0DB;
+
+  --success:       #8FB975;
+  --success-soft:  #1C2915;
+  --success-ink:   #BFD8A8;
+
+  --warning:       #D9A85C;
+  --warning-soft:  #2A2113;
+  --warning-ink:   #EBC894;
+
+  --danger:        #D97A6C;
+  --danger-soft:   #2E1714;
+  --danger-ink:    #F0A89C;
+
+  --info:          #7CA8D2;
+  --info-soft:     #162433;
+
+  --chart-1: #4FBDB5;
+  --chart-2: #D4A262;
+  --chart-3: #8FA8D8;
+  --chart-4: #B099C4;
+
+  --shadow-card:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-modal:
+    0 4px 12px rgba(0, 0, 0, 0.45),
+    0 16px 40px rgba(0, 0, 0, 0.60);
+  --shadow-tooltip:
+    0 2px 6px rgba(0, 0, 0, 0.45),
+    0 8px 20px rgba(0, 0, 0, 0.55);
+}
