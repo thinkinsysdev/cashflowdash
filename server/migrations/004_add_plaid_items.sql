@@ -1,4 +1,4 @@
-CREATE TABLE plaid_items (
+CREATE TABLE IF NOT EXISTS plaid_items (
     id SERIAL PRIMARY KEY,
     item_id TEXT NOT NULL UNIQUE,
     access_token TEXT NOT NULL,

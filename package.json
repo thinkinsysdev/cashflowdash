@@ -4,11 +4,12 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "start:dev": "concurrently \"npm run dev\" \"npm run server:dev\"",
+    "start:prod": "concurrently \"npm run build && npm run preview\" \"npm --prefix server run start\"",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "server:dev": "npm --prefix server run dev",
-    "start": "concurrently \"npm run dev\" \"npm run server:dev\""
+    "server:dev": "npm --prefix server run dev"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.59.0",

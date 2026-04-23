@@ -2,7 +2,13 @@ import React, { useEffect, useState, useCallback } from 'react'
 import { usePlaidLink } from 'react-plaid-link'
 import { api } from '../../api/client'
 
-export default function PlaidLinkButton() {
+interface PlaidLinkButtonProps {
+  onSuccessCallback?: () => void;
+  buttonText?: string;
+  className?: string;
+}
+
+export default function PlaidLinkButton({ onSuccessCallback, buttonText = 'Link Bank Account', className = 'btn btn--primary' }: PlaidLinkButtonProps) {
   const [linkToken, setLinkToken] = useState<string | null>(null)
   const [linking, setLinking] = useState(false)
   const [successMsg, setSuccessMsg] = useState('')
@@ -25,6 +31,9 @@ export default function PlaidLinkButton() {
     try {
       await api.plaid.setAccessToken(publicToken)
       setSuccessMsg('Account successfully linked!')
+      if (onSuccessCallback) {
+        onSuccessCallback()
+      }
     } catch (err) {
       console.error('Failed to set access token:', err)
       setSuccessMsg('Error linking account.')
@@ -43,11 +52,11 @@ export default function PlaidLinkButton() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-start' }}>
       <button 
-        className="btn btn--primary" 
+        className={className}
         onClick={() => open()} 
         disabled={!ready || linking}
       >
-        {linking ? 'Linking...' : 'Link Bank Account'}
+        {linking ? 'Linking...' : buttonText}
       </button>
       {successMsg && <div style={{ fontSize: '14px', color: successMsg.includes('Error') ? 'var(--danger)' : 'var(--success)' }}>{successMsg}</div>}
     </div>

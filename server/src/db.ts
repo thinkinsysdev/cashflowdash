@@ -1,6 +1,9 @@
 import { Pool } from 'pg'
 import { readFileSync } from 'fs'
 import { join } from 'path'
+import dotenv from 'dotenv'
+
+dotenv.config({ path: process.env.NODE_ENV === 'production' ? '.env.production' : '.env.development' })
 
 export const pool = new Pool({
   host:     process.env.PGHOST     ?? 'localhost',

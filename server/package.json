@@ -3,12 +3,14 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
+    "dev": "NODE_ENV=development ts-node-dev --respawn --transpile-only src/index.ts",
+    "start": "NODE_ENV=production node dist/index.js",
     "build": "tsc",
-    "start": "node dist/index.js",
-    "db:migrate": "tsc && node -e \"require('./dist/db.js').runMigrations()\""
+    "db:migrate:dev": "NODE_ENV=development tsc && node -e \"require('./dist/db.js').runMigrations()\"",
+    "db:migrate:prod": "NODE_ENV=production tsc && node -e \"require('./dist/db.js').runMigrations()\""
   },
   "dependencies": {
+    "axios": "^1.15.2",
     "cors": "^2.8.5",
     "date-fns": "^4.1.0",
     "dotenv": "^17.4.2",

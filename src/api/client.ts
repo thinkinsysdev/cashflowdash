@@ -93,14 +93,22 @@ export const api = {
   plaid: {
     createLinkToken: () => req<{ link_token: string }>('/plaid/create_link_token', { method: 'POST' }),
     setAccessToken: (public_token: string) => req<{ success: boolean; item_id: string }>('/plaid/set_access_token', { method: 'POST', ...json({ public_token }) }),
+    syncAccounts: () => req<{ success: boolean }>('/plaid/sync_accounts', { method: 'POST' }),
+    getAccounts: () => req<PlaidAccount[]>('/plaid/accounts'),
+  },
+  onboarding: {
+    getStatus: () => req<{ needsOnboarding: boolean; step: 'link_bank' | 'analyze' | 'done' }>('/onboarding/status'),
+    analyze: () => req<{ suggestions: Array<{ label: string; type: string; amount: string; frequency: string; start_date: string }> }>('/onboarding/analyze', { method: 'POST' }),
+    approve: (transactions: any[]) => req<{ success: boolean }>('/onboarding/approve', { method: 'POST', ...json({ transactions }) }),
   },
   projection: {
     get: (from: string, to: string) =>
       req<ProjectionResponse>(`/projection?from=${from}&to=${to}`),
   },
   settings: {
-    get: () => req<AppSettings>('/settings'),
+    get: () => req<Record<string, string>>('/settings'),
     update: (key: string, value: string) =>
-      req<void>(`/settings/${key}`, { method: 'PUT', ...json({ value }) }),
+      req('/settings', { method: 'PUT', ...json({ key, value }) }),
+    reset: () => req<{ success: boolean }>('/settings/reset', { method: 'POST' }),
   },
 }

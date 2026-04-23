@@ -17,6 +17,7 @@ interface Props {
   data: DataPoint[]
   cushionThreshold: number
   height?: number
+  viewMode?: 'month' | 'year'
 }
 
 function CustomTooltip({ active, payload, label }: TooltipProps<number, string>) {
@@ -49,7 +50,7 @@ function CustomTooltip({ active, payload, label }: TooltipProps<number, string>)
   )
 }
 
-export default function CashflowChart({ data, cushionThreshold, height = 260 }: Props) {
+export default function CashflowChart({ data, cushionThreshold, height = 260, viewMode = 'month' }: Props) {
   const minBalance = Math.min(...data.map(d => d.balance))
   const maxBalance = Math.max(...data.map(d => d.balance))
   const yMin = Math.min(minBalance * 0.9, cushionThreshold * 0.8)
@@ -73,11 +74,11 @@ export default function CashflowChart({ data, cushionThreshold, height = 260 }: 
 
         <XAxis
           dataKey="date"
-          tickFormatter={d => format(parseISO(d as string), 'd')}
+          tickFormatter={d => format(parseISO(d as string), viewMode === 'year' ? 'MMM' : 'd')}
           tick={{ fontFamily: 'var(--font-mono)', fontSize: 10, fill: 'var(--text-subtle)' }}
           axisLine={false}
           tickLine={false}
-          interval="preserveStartEnd"
+          interval={viewMode === 'year' ? 30 : "preserveStartEnd"}
         />
 
         <YAxis

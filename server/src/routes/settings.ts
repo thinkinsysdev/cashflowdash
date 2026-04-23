@@ -32,4 +32,32 @@ router.put('/:key', async (req, res) => {
   }
 })
 
+router.put('/', async (req, res) => {
+  try {
+    const { key, value } = req.body
+    await pool.query(
+      `INSERT INTO settings (key, value) VALUES ($1, $2)
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+      [key, value]
+    )
+    res.json({ success: true })
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to update setting' })
+  }
+})
+
+router.post('/reset', async (_req, res) => {
+  try {
+    // Truncate tables and cascade to clear all data
+    await pool.query('TRUNCATE TABLE plaid_items CASCADE')
+    await pool.query('TRUNCATE TABLE transactions CASCADE')
+    await pool.query('TRUNCATE TABLE installments CASCADE')
+    // Optionally reset settings to defaults or keep them. Let's keep them.
+    res.json({ success: true })
+  } catch (error) {
+    console.error('Failed to reset app:', error)
+    res.status(500).json({ error: 'Failed to reset application' })
+  }
+})
+
 export default router

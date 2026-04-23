@@ -3,7 +3,7 @@ import { useTheme } from '../../hooks/useTheme'
 
 const NAV = [
   { to: '/overview',      icon: '◎', label: 'Overview'     },
-  { to: '/timeline',      icon: '≡', label: 'Timeline'     },
+  { to: '/timeline',      icon: '▦', label: 'Calendar View' },
   { to: '/transactions',  icon: '↕', label: 'Transactions' },
   { to: '/installments',  icon: '÷', label: 'Installments' },
 ]
